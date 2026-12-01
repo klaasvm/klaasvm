@@ -2,8 +2,14 @@
   "values": {
     "followers": 6,
     "stars": 4,
-    "contributions": 497,
+    "contributions": 531,
     "contributors": 2
   },
-  "reached": []
+  "reached": [
+    {
+      "metric": "contributions",
+      "value": 500,
+      "at": "2026-12-01T22:45:39.625Z"
+    }
+  ]
 }
