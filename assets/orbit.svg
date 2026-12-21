@@ -72,7 +72,7 @@
         <path d="M-26 0 L26 0" stroke="#8b949e" stroke-width="1.2"/>
         <rect x="-33" y="-24" width="7.6" height="46.4" rx="1.5" fill="#0d1117" stroke="#8b949e" stroke-width="0.6"/>
         <rect x="25.4" y="-24" width="7.6" height="46.4" rx="1.5" fill="#0d1117" stroke="#8b949e" stroke-width="0.6"/>
-        <rect x="-31.8" y="-22.4" width="5.2" height="5.2" rx="1" fill="#0e4429"/><rect x="-31.8" y="-16" width="5.2" height="5.2" rx="1" fill="#0e4429"/><rect x="-31.8" y="-9.6" width="5.2" height="5.2" rx="1" fill="#0e4429"/><rect x="-31.8" y="-3.2" width="5.2" height="5.2" rx="1" fill="#0e4429"/><rect x="-31.8" y="3.2" width="5.2" height="5.2" rx="1" fill="#161b22"/><rect x="-31.8" y="9.6" width="5.2" height="5.2" rx="1" fill="#161b22"/><rect x="-31.8" y="16" width="5.2" height="5.2" rx="1" fill="#0e4429"/><rect x="26.6" y="-22.4" width="5.2" height="5.2" rx="1" fill="#161b22"/><rect x="26.6" y="-16" width="5.2" height="5.2" rx="1" fill="none" stroke="#161b22" stroke-width="0.6"/><rect x="26.6" y="-9.6" width="5.2" height="5.2" rx="1" fill="none" stroke="#161b22" stroke-width="0.6"/><rect x="26.6" y="-3.2" width="5.2" height="5.2" rx="1" fill="none" stroke="#161b22" stroke-width="0.6"/><rect x="26.6" y="3.2" width="5.2" height="5.2" rx="1" fill="none" stroke="#161b22" stroke-width="0.6"/><rect x="26.6" y="9.6" width="5.2" height="5.2" rx="1" fill="none" stroke="#161b22" stroke-width="0.6"/><rect x="26.6" y="16" width="5.2" height="5.2" rx="1" fill="none" stroke="#161b22" stroke-width="0.6"/>
+        <rect x="-31.8" y="-22.4" width="5.2" height="5.2" rx="1" fill="#0e4429"/><rect x="-31.8" y="-16" width="5.2" height="5.2" rx="1" fill="#0e4429"/><rect x="-31.8" y="-9.6" width="5.2" height="5.2" rx="1" fill="#0e4429"/><rect x="-31.8" y="-3.2" width="5.2" height="5.2" rx="1" fill="#0e4429"/><rect x="-31.8" y="3.2" width="5.2" height="5.2" rx="1" fill="#161b22"/><rect x="-31.8" y="9.6" width="5.2" height="5.2" rx="1" fill="#161b22"/><rect x="-31.8" y="16" width="5.2" height="5.2" rx="1" fill="#0e4429"/><rect x="26.6" y="-22.4" width="5.2" height="5.2" rx="1" fill="#0e4429"/><rect x="26.6" y="-16" width="5.2" height="5.2" rx="1" fill="#0e4429"/><rect x="26.6" y="-9.6" width="5.2" height="5.2" rx="1" fill="none" stroke="#161b22" stroke-width="0.6"/><rect x="26.6" y="-3.2" width="5.2" height="5.2" rx="1" fill="none" stroke="#161b22" stroke-width="0.6"/><rect x="26.6" y="3.2" width="5.2" height="5.2" rx="1" fill="none" stroke="#161b22" stroke-width="0.6"/><rect x="26.6" y="9.6" width="5.2" height="5.2" rx="1" fill="none" stroke="#161b22" stroke-width="0.6"/><rect x="26.6" y="16" width="5.2" height="5.2" rx="1" fill="none" stroke="#161b22" stroke-width="0.6"/>
         <rect x="-9" y="-8" width="18" height="16" rx="4" fill="#dfe6ee" stroke="#8b949e" stroke-width="0.8"/>
         <rect x="-3" y="-13" width="6" height="5" rx="1" fill="#dfe6ee" stroke="#8b949e" stroke-width="0.6"/>
         <circle cx="-3.5" cy="0" r="1.6" fill="#79c0ff"/><circle cx="3.5" cy="0" r="1.6" fill="#79c0ff"/>
@@ -84,20 +84,20 @@
   <g class="comet" opacity="0">
     <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.02;0.5;0.52;1" dur="28s" begin="3s" repeatCount="indefinite"/>
     <g transform="translate(-40 86)">
-      <animateTransform attributeName="transform" type="translate" values="-40 86;1234.8 112;1234.8 112" keyTimes="0;0.5;1" dur="28s" begin="3s" repeatCount="indefinite"/>
-      <g transform="rotate(1.2)">
+      <animateTransform attributeName="transform" type="translate" values="-40 86;1355.4 112;1355.4 112" keyTimes="0;0.5;1" dur="28s" begin="3s" repeatCount="indefinite"/>
+      <g transform="rotate(1.1)">
         <ellipse cx="-60" rx="60" ry="2.2" fill="url(#comet-tail)"/>
         <circle r="9" fill="url(#comet-glow)"/>
         <circle r="2.6" fill="#d6ecff"/>
       </g>
-      <text x="-24" y="18" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#e6edf3" stroke="#000000" stroke-opacity="0.55" stroke-width="3" paint-order="stroke" stroke-linejoin="round">chiro-blanden · Blog: update pages [skip ci]</text>
+      <text x="-24" y="18" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#e6edf3" stroke="#000000" stroke-opacity="0.55" stroke-width="3" paint-order="stroke" stroke-linejoin="round">chiro-blanden · Update verhuur.json planning.json (2026-12-21)</text>
     </g>
   </g>
   <text x="26" y="34" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="3" fill="#e6edf3">REPO ORBIT</text>
   <text x="26" y="52" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#8b949e">@klaasvm</text>
-  <text x="874" y="34" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#8b949e">synced 2026-12-20</text>
+  <text x="874" y="34" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#8b949e">synced 2026-12-21</text>
   
-  <text x="450" y="462" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#8b949e" xml:space="preserve">5 repos in orbit  ·  ★ 3  ·  5 followers  ·  736 contributions / yr</text>
+  <text x="450" y="462" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#8b949e" xml:space="preserve">5 repos in orbit  ·  ★ 3  ·  5 followers  ·  741 contributions / yr</text>
 </g>
 <rect x="0.5" y="0.5" width="899" height="479" rx="18" fill="none" stroke="#ffffff1a"/>
 </svg>
