@@ -1,9 +1,10 @@
 {
   "username": "klaasvm",
+  "orgs": ["everythingyouneed-dev"],
   "maxPlanets": 12,
   "pin": [],
   "privateInclude": ["everythingyouneed", "claude-skills", "lumen"],
-  "exclude": ["my-side-quests-eyn", "my-game-profile-eyn", "my-study-eyn", "blog-albanie-26","chiro-blanden-data-api"],
+  "exclude": ["my-side-quests-eyn", "my-game-profile-eyn", "my-study-eyn", "blog-albanie-26","chiro-blanden-data-api", ".github", "klaasvm.github.io"],
   "hideCommits": [],
   "links": [
     ["everythingyouneed-releases", "everythingyouneed"],

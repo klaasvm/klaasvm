@@ -44,6 +44,8 @@ jobs:
           # Only needed for repos listed in privateInclude in config.json;
           # without it the build falls back to public repos only.
           ORBIT_TOKEN: ${{ secrets.ORBIT_TOKEN }}
+          # ORBIT_ORG_TOKEN: the same for the private repos of the orgs in config.json.
+          ORBIT_ORG_TOKEN: ${{ secrets.ORBIT_ORG_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Commit if changed

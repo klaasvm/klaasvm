@@ -90,9 +90,28 @@ async function listRepos({ username, token, wantPrivate }) {
 
 const lower = (names) => names.map((n) => n.toLowerCase());
 
-export async function fetchData({ username, token, privateInclude = [] }) {
+// Repos of my organizations. A fine-grained token only reads one owner, so private
+// ones need their own token (ORBIT_ORG_TOKEN). Without it: only the public repos.
+async function listOrgRepos(org, token, orgToken) {
+  if (orgToken) {
+    try {
+      return await paged(`/orgs/${org}/repos?type=all&sort=pushed`, orgToken);
+    } catch (err) {
+      warn(`ORBIT_ORG_TOKEN can't list ${org} (${err.message}). Only its public repos are shown.`);
+    }
+  }
+  try {
+    return await paged(`/orgs/${org}/repos?type=public&sort=pushed`, token);
+  } catch (err) {
+    warn(`couldn't list ${org} (${err.message}).`);
+    return [];
+  }
+}
+
+export async function fetchData({ username, token, orgs = [], orgToken, privateInclude = [] }) {
   const user = await rest(`/users/${username}`, token);
-  const all = await listRepos({ username, token, wantPrivate: privateInclude.length > 0 });
+  const own = await listRepos({ username, token, wantPrivate: privateInclude.length > 0 });
+  const all = [...own, ...(await Promise.all(orgs.map((org) => listOrgRepos(org, token, orgToken)))).flat()];
   const allowed = lower(privateInclude);
 
   const repos = all
@@ -129,14 +148,15 @@ export async function fetchData({ username, token, privateInclude = [] }) {
 // run (satellite). Plus the latest commit (comet) and this week's new stars
 // (shooting stars). Live builds only. Repos in hideCommits never feed the comet.
 // Contributors of private repos are never shown: they didn't sign up for that.
-export async function fetchExtras({ planets, belt, token, username, hideCommits = [], satelliteDays = 2 }) {
+export async function fetchExtras({ planets, belt, token, orgToken, username, hideCommits = [], satelliteDays = 2 }) {
+  const tokenFor = (r) => (orgToken && !r.fullName?.toLowerCase().startsWith(`${username.toLowerCase()}/`) ? orgToken : token);
   await Promise.all(
     planets.map(async (p) => {
-      const rel = await releaseInfo(p.fullName, token);
+      const rel = await releaseInfo(p.fullName, tokenFor(p));
       p.releases = rel.count;
       p.latestRelease = rel.latest;
-      p.contributors = p.private ? [] : await contributors(p.fullName, username, token);
-      p.ci = await ciStatus(p.fullName, token, satelliteDays);
+      p.contributors = p.private ? [] : await contributors(p.fullName, username, tokenFor(p));
+      p.ci = await ciStatus(p.fullName, tokenFor(p), satelliteDays);
     }),
   );
   // everyone (but you) who contributed to a public repo in the orbit, for milestones
@@ -144,15 +164,15 @@ export async function fetchExtras({ planets, belt, token, username, hideCommits 
   await Promise.all(
     [...planets, ...belt].map(async (p) => {
       if (p.private) return;
-      const list = p.contributors ?? (await contributors(p.fullName, username, token));
+      const list = p.contributors ?? (await contributors(p.fullName, username, tokenFor(p)));
       for (const c of list) people.add(c.login.toLowerCase());
     }),
   );
   const freshest = cometSource([...planets, ...belt], hideCommits);
   return {
     contributorCount: people.size,
-    lastCommit: freshest ? await latestCommit(freshest, token) : null,
-    stargazers: await recentStars([...planets, ...belt], username, token),
+    lastCommit: freshest ? await latestCommit(freshest, tokenFor(freshest)) : null,
+    stargazers: await recentStars([...planets, ...belt], username, tokenFor),
   };
 }
 
@@ -172,15 +192,15 @@ async function ciStatus(fullName, token, maxDays) {
   }
 }
 
-async function recentStars(repos, username, token, days = 7) {
+async function recentStars(repos, username, tokenFor, days = 7) {
   const since = Date.now() - days * 24 * 3600 * 1000;
-  const h = { ...headers(token), Accept: "application/vnd.github.star+json" };
   const found = [];
   await Promise.all(
     repos
       .filter((r) => r.stars > 0 && r.fullName)
       .map(async (r) => {
         try {
+          const h = { ...headers(tokenFor(r)), Accept: "application/vnd.github.star+json" };
           const url = `${API}/repos/${r.fullName}/stargazers?per_page=100`;
           let res = await fetch(url, { headers: h });
           if (!res.ok) return;
@@ -327,7 +347,7 @@ export function cometSource(repos, hideCommits = []) {
 // Repos whose flag shows a version from their own site instead of the latest
 // release. The file is JSON like {"version": "2.0"}.
 const CUSTOM_FLAGS = {
-  everythingyouneed: "https://klaasvm.github.io/everythingyouneed/website/version.json",
+  everythingyouneed: "https://everythingyouneed.dev/docs/website/version.json",
 };
 
 export async function fetchCustomFlags(planets) {

@@ -20,10 +20,11 @@ const sample = process.argv.includes("--sample");
 const config = JSON.parse(await readFile(join(root, "config.json"), "utf8"));
 const username = process.env.GH_USER || config.username;
 const token = process.env.ORBIT_TOKEN || process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+const orgToken = process.env.ORBIT_ORG_TOKEN;
 
 const data = sample
   ? JSON.parse(await readFile(join(root, "data", "sample.json"), "utf8"))
-  : await fetchData({ username, token, privateInclude: config.privateInclude ?? [] });
+  : await fetchData({ username, token, orgs: config.orgs ?? [], orgToken, privateInclude: config.privateInclude ?? [] });
 
 const { planets, belt } = selectPlanets(data.repos, { ...config, username });
 const images = await loadPlanetImages(join(root, "planets"));
@@ -33,7 +34,7 @@ if (unused.length) console.warn(`warning: planets/ images without a planet: ${un
 
 const extras = sample
   ? { lastCommit: data.lastCommit ?? null, stargazers: data.recentStars ?? [] }
-  : await fetchExtras({ planets, belt, token, username, hideCommits: config.hideCommits ?? [], satelliteDays: config.satelliteDays ?? 2 });
+  : await fetchExtras({ planets, belt, token, orgToken, username, hideCommits: config.hideCommits ?? [], satelliteDays: config.satelliteDays ?? 2 });
 await fetchCustomFlags(planets);
 const comet = extras.lastCommit;
 const stargazers = extras.stargazers;
