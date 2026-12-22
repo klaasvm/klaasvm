@@ -92,7 +92,9 @@ const lower = (names) => names.map((n) => n.toLowerCase());
 
 // Repos of my organizations. A fine-grained token only reads one owner, so private
 // ones need their own token (ORBIT_ORG_TOKEN). Without it: only the public repos.
-async function listOrgRepos(org, token, orgToken) {
+// The organization refuses my own token (it never expires), so the public list uses
+// the Actions token.
+async function listOrgRepos(org, publicToken, orgToken) {
   if (orgToken) {
     try {
       return await paged(`/orgs/${org}/repos?type=all&sort=pushed`, orgToken);
@@ -101,17 +103,18 @@ async function listOrgRepos(org, token, orgToken) {
     }
   }
   try {
-    return await paged(`/orgs/${org}/repos?type=public&sort=pushed`, token);
+    return await paged(`/orgs/${org}/repos?type=public&sort=pushed`, publicToken);
   } catch (err) {
     warn(`couldn't list ${org} (${err.message}).`);
     return [];
   }
 }
 
-export async function fetchData({ username, token, orgs = [], orgToken, privateInclude = [] }) {
+export async function fetchData({ username, token, orgs = [], orgToken, publicToken = token, privateInclude = [], names = {} }) {
   const user = await rest(`/users/${username}`, token);
   const own = await listRepos({ username, token, wantPrivate: privateInclude.length > 0 });
-  const all = [...own, ...(await Promise.all(orgs.map((org) => listOrgRepos(org, token, orgToken)))).flat()];
+  const all = [...own, ...(await Promise.all(orgs.map((org) => listOrgRepos(org, publicToken, orgToken)))).flat()];
+  for (const r of all) r.name = names[r.full_name] ?? r.name; // the name on the planet, see config.json
   const allowed = lower(privateInclude);
 
   const repos = all
@@ -148,8 +151,8 @@ export async function fetchData({ username, token, orgs = [], orgToken, privateI
 // run (satellite). Plus the latest commit (comet) and this week's new stars
 // (shooting stars). Live builds only. Repos in hideCommits never feed the comet.
 // Contributors of private repos are never shown: they didn't sign up for that.
-export async function fetchExtras({ planets, belt, token, orgToken, username, hideCommits = [], satelliteDays = 2 }) {
-  const tokenFor = (r) => (orgToken && !r.fullName?.toLowerCase().startsWith(`${username.toLowerCase()}/`) ? orgToken : token);
+export async function fetchExtras({ planets, belt, token, orgToken, publicToken = token, username, hideCommits = [], satelliteDays = 2 }) {
+  const tokenFor = (r) => (r.fullName?.toLowerCase().startsWith(`${username.toLowerCase()}/`) ? token : orgToken || publicToken);
   await Promise.all(
     planets.map(async (p) => {
       const rel = await releaseInfo(p.fullName, tokenFor(p));
