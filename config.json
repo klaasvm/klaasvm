@@ -2,7 +2,7 @@
   "username": "klaasvm",
   "maxPlanets": 12,
   "pin": [],
-  "privateInclude": ["everythingyouneed", "claude-skills"],
+  "privateInclude": ["everythingyouneed", "claude-skills", "lumen"],
   "exclude": ["my-side-quests-eyn", "my-game-profile-eyn", "my-study-eyn", "blog-albanie-26","chiro-blanden-data-api"],
   "hideCommits": [],
   "links": [
