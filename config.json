@@ -4,12 +4,13 @@
   "maxPlanets": 12,
   "pin": [],
   "names": { "everythingyouneed-dev/website": "everythingyouneed" },
-  "privateInclude": ["everythingyouneed", "claude-skills", "lumen"],
-  "exclude": ["my-side-quests-eyn", "my-game-profile-eyn", "my-study-eyn", "blog-albanie-26","chiro-blanden-data-api", ".github", "klaasvm.github.io"],
-  "hideCommits": [],
+  "privateInclude": ["everythingyouneed", "claude-skills", "lumen", "eyn-pass", "file-drop", "phone-flows", "discipline"],
+  "exclude": ["eyn", "my-side-quests-eyn", "my-game-profile-eyn", "my-study-eyn", "blog-albanie-26","chiro-blanden-data-api", ".github", "klaasvm.github.io"],
+  "hideCommits": ["eyn-pass", "file-drop", "phone-flows", "discipline"],
   "links": [
-    ["everythingyouneed-releases", "everythingyouneed"],
-    ["everythingyouneed", "chiro-blanden"]
+    ["eyn-app-manager", "everythingyouneed"],
+    ["everythingyouneed", "chiro-blanden"],
+    ["eyn-app-manager", "eyn-pass"]
   ],
   "satelliteDays": 2,
   "flareCommits": 15
