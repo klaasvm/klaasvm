@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { labelLines, renderLegend, renderOrbit } from "../scripts/render.mjs";
 import { crossMilestones, celebrating } from "../scripts/milestones.mjs";
-import { cometSource, parseLinguist, pickShips, selectPlanets } from "../scripts/fetch.mjs";
+import { catalogRepos, cometSource, parseCatalog, parseLinguist, pickShips, selectPlanets } from "../scripts/fetch.mjs";
 
 const sample = JSON.parse(await readFile(new URL("../data/sample.json", import.meta.url), "utf8"));
 const cfg = { username: "klaasvm", maxPlanets: 8 };
@@ -91,6 +91,18 @@ test("exclude drops repos, case-insensitively", () => {
   const { planets, belt } = selectPlanets(sample.repos, { ...cfg, exclude: ["Side-Quests", "dotfiles"] });
   const all = names([...planets, ...belt]);
   assert.ok(!all.includes("side-quests") && !all.includes("dotfiles"));
+});
+
+test("apps with a private repo come from the catalog, code-locked ones only when included", () => {
+  const app = (id, extra = {}) => ({ id, repo: `org/${id}`, icon: `icons/${id}.svg`, releases: [{ version: "1.0.0", published: 1 }, { version: "1.1.0", published: 2 }], ...extra });
+  const apps = parseCatalog({ apps: [app("open"), app("locked", { private: true }), app("secret", { hidden: true }), app("known"), app("empty", { releases: [] })] });
+  assert.deepEqual(names(apps), ["open", "locked", "known"]);
+  assert.equal(apps[0].latestRelease.tag, "v1.1.0");
+  const repos = catalogRepos(apps, [{ fullName: "Org/Known" }]);
+  assert.deepEqual(names(repos), ["open", "locked"]);
+  assert.deepEqual(names(selectPlanets(repos, cfg).planets), ["open"]);
+  assert.equal(selectPlanets(repos, { ...cfg, privateInclude: ["locked"] }).planets.length, 2);
+  assert.equal(cometSource(repos), null);
 });
 
 test("hideCommits keeps a repo out of the comet", () => {

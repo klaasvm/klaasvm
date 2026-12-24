@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { promisify } from "node:util";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fetchAvatar, fetchCustomFlags, fetchData, fetchExtras, fetchLanguageColors, pickShips, selectPlanets } from "./fetch.mjs";
+import { fetchAvatar, fetchCatalog, fetchCustomFlags, fetchData, fetchExtras, fetchLanguageColors, pickShips, selectPlanets } from "./fetch.mjs";
 import { updateMilestones } from "./milestones.mjs";
 import { renderLegend, renderOrbit } from "./render.mjs";
 
@@ -23,19 +23,24 @@ const token = process.env.ORBIT_TOKEN || process.env.GITHUB_TOKEN || process.env
 const orgToken = process.env.ORBIT_ORG_TOKEN;
 const publicToken = process.env.GITHUB_TOKEN || token;
 
+const apps = sample ? [] : await fetchCatalog(config.appCatalog);
 const data = sample
   ? JSON.parse(await readFile(join(root, "data", "sample.json"), "utf8"))
-  : await fetchData({ username, token, orgs: config.orgs ?? [], orgToken, publicToken, privateInclude: config.privateInclude ?? [], names: config.names ?? {} });
+  : await fetchData({ username, token, orgs: config.orgs ?? [], orgToken, publicToken, privateInclude: config.privateInclude ?? [], names: config.names ?? {}, apps });
 
 const { planets, belt } = selectPlanets(data.repos, { ...config, username });
 const images = await loadPlanetImages(join(root, "planets"));
-for (const p of planets) p.image = images.get(p.name.toLowerCase())?.uri;
+const appOf = (p) => apps.find((a) => a.fullName.toLowerCase() === p.fullName?.toLowerCase());
+// a file in planets/ wins from the app's own icon
+for (const p of planets) p.image = images.get(p.name.toLowerCase())?.uri ?? appOf(p)?.image;
 const unused = [...images.values()].filter((img) => !planets.some((p) => p.image === img.uri)).map((img) => img.file);
 if (unused.length) console.warn(`warning: planets/ images without a planet: ${unused.join(", ")}`);
 
 const extras = sample
   ? { lastCommit: data.lastCommit ?? null, stargazers: data.recentStars ?? [] }
   : await fetchExtras({ planets, belt, token, orgToken, publicToken, username, hideCommits: config.hideCommits ?? [], satelliteDays: config.satelliteDays ?? 2 });
+// the App Manager's repo also holds other apps' releases, so an app's flag shows its version from the catalog
+for (const p of planets) p.latestRelease = appOf(p)?.latestRelease ?? p.latestRelease;
 await fetchCustomFlags(planets);
 const comet = extras.lastCommit;
 const stargazers = extras.stargazers;
@@ -72,6 +77,7 @@ for (const theme of ["dark", "light"]) {
 }
 console.log("wrote assets/legend-dark.svg and assets/legend-light.svg");
 
+// Apps in the App Manager use their icon from its catalog.
 // planets/<repo name>.png (or .jpg, .webp, .gif, .svg) becomes that planet's surface.
 // Big raster images are shrunk to a 96px square first (ImageMagick or libvips,
 // whichever is installed), because a planet is never more than ~50px on screen.

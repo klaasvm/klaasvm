@@ -1,12 +1,13 @@
 {
   "username": "klaasvm",
   "orgs": ["everythingyouneed-dev"],
+  "appCatalog": "https://raw.githubusercontent.com/everythingyouneed-dev/eyn-app-manager/main/catalog/catalog.json",
   "maxPlanets": 12,
   "pin": [],
   "names": { "everythingyouneed-dev/website": "everythingyouneed" },
-  "privateInclude": ["everythingyouneed", "claude-skills", "lumen", "eyn-pass", "file-drop", "phone-flows", "discipline"],
+  "privateInclude": ["everythingyouneed", "claude-skills", "lumen", "discipline"],
   "exclude": ["eyn", "my-side-quests-eyn", "my-game-profile-eyn", "my-study-eyn", "blog-albanie-26","chiro-blanden-data-api", ".github", "klaasvm.github.io"],
-  "hideCommits": ["eyn-pass", "file-drop", "phone-flows", "discipline"],
+  "hideCommits": ["discipline"],
   "links": [
     ["eyn-app-manager", "everythingyouneed"],
     ["everythingyouneed", "chiro-blanden"],

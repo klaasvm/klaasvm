@@ -110,7 +110,69 @@ async function listOrgRepos(org, publicToken, orgToken) {
   }
 }
 
-export async function fetchData({ username, token, orgs = [], orgToken, publicToken = token, privateInclude = [], names = {} }) {
+// The apps in my App Manager's public catalog, with their icon and newest release.
+// Hidden apps are skipped.
+export async function fetchCatalog(url) {
+  if (!url) return [];
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const apps = parseCatalog(await res.json());
+    await Promise.all(
+      apps.map(async (a) => {
+        if (!a.icon) return;
+        const icon = await fetch(new URL(a.icon, url)).catch(() => null);
+        if (icon?.ok) a.image = `data:image/svg+xml;base64,${Buffer.from(await icon.arrayBuffer()).toString("base64")}`;
+      }),
+    );
+    return apps;
+  } catch (err) {
+    warn(`couldn't read the app catalog (${err.message}), so apps with a private repo are missing.`);
+    return [];
+  }
+}
+
+export function parseCatalog(catalog) {
+  return (catalog.apps ?? [])
+    .filter((a) => a.repo && !a.hidden && a.releases?.length)
+    .map((a) => {
+      const newest = a.releases.reduce((x, y) => (y.published > x.published ? y : x));
+      return {
+        name: a.repo.split("/")[1],
+        fullName: a.repo,
+        private: Boolean(a.private),
+        icon: /\.svg$/i.test(a.icon ?? "") ? a.icon : null,
+        latestRelease: { tag: `v${newest.version}`, at: new Date(newest.published).toISOString() },
+        releases: a.releases.length,
+      };
+    });
+}
+
+// Apps whose repo is private still get a planet, made only from what the catalog
+// already shows everyone. Apps that need a code in the App Manager ("private"
+// there) only appear when listed in privateInclude, like private repos.
+export function catalogRepos(apps, known = []) {
+  const have = lower(known.map((r) => r.fullName));
+  return apps
+    .filter((a) => !have.includes(a.fullName.toLowerCase()))
+    .map((a) => ({
+      name: a.name,
+      fullName: a.fullName,
+      private: a.private,
+      fromCatalog: true,
+      language: "TypeScript", // all my apps share one stack
+      stars: 0,
+      forks: 0,
+      size: 500,
+      openIssues: 0,
+      pages: false,
+      releases: a.releases,
+      latestRelease: a.latestRelease,
+      pushedAt: a.latestRelease.at,
+    }));
+}
+
+export async function fetchData({ username, token, orgs = [], orgToken, publicToken = token, privateInclude = [], names = {}, apps = [] }) {
   const user = await rest(`/users/${username}`, token);
   const own = await listRepos({ username, token, wantPrivate: privateInclude.length > 0 });
   const all = [...own, ...(await Promise.all(orgs.map((org) => listOrgRepos(org, publicToken, orgToken)))).flat()];
@@ -131,6 +193,7 @@ export async function fetchData({ username, token, orgs = [], orgToken, publicTo
       pages: Boolean(r.has_pages),
       pushedAt: r.pushed_at,
     }));
+  repos.push(...catalogRepos(apps, repos));
 
   const found = lower(repos.map((r) => r.name));
   const missing = privateInclude.filter((n) => !found.includes(n.toLowerCase()));
@@ -155,6 +218,7 @@ export async function fetchExtras({ planets, belt, token, orgToken, publicToken 
   const tokenFor = (r) => (r.fullName?.toLowerCase().startsWith(`${username.toLowerCase()}/`) ? token : orgToken || publicToken);
   await Promise.all(
     planets.map(async (p) => {
+      if (p.fromCatalog) return; // no API access, and the catalog had it all
       const rel = await releaseInfo(p.fullName, tokenFor(p));
       p.releases = rel.count;
       p.latestRelease = rel.latest;
@@ -166,7 +230,7 @@ export async function fetchExtras({ planets, belt, token, orgToken, publicToken 
   const people = new Set();
   await Promise.all(
     [...planets, ...belt].map(async (p) => {
-      if (p.private) return;
+      if (p.private || p.fromCatalog) return;
       const list = p.contributors ?? (await contributors(p.fullName, username, tokenFor(p)));
       for (const c of list) people.add(c.login.toLowerCase());
     }),
@@ -344,7 +408,7 @@ export function parseLinguist(yml) {
 
 export function cometSource(repos, hideCommits = []) {
   const hidden = lower(hideCommits);
-  return repos.filter((r) => !hidden.includes(r.name.toLowerCase())).sort(byPush)[0] ?? null;
+  return repos.filter((r) => !r.fromCatalog && !hidden.includes(r.name.toLowerCase())).sort(byPush)[0] ?? null;
 }
 
 // Repos whose flag shows a version from their own site instead of the latest

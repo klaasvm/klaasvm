@@ -13,7 +13,7 @@
 | | |
 |:-:|---|
 | ☀️ | **The sun** is me. |
-| 🪐 | **Planets** are my repos. Closer to the sun means pushed more recently. Bigger means more stars and more code. |
+| 🪐 | **Planets** are my repos and my [Android apps](https://everythingyouneed.dev/app/). Closer to the sun means pushed more recently. Bigger means more stars and more code. |
 | 🎨 | **Colour** is the repo's main language, in GitHub's own language colours (see below). |
 | 🌙 | **Moons** are releases (gold) and open issues and PRs (grey). |
 | ⚡ | **Beams** connect repos that belong together. They light up when the planets pass close by. |
